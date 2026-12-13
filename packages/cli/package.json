@@ -1,10 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@opencode/cli",
-  "version": "2.4.4",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
   "bin": {
+    "primecode": "./bin/opencode.cjs",
     "opencode": "./bin/opencode.cjs",
     "opencode2": "./bin/opencode2.cjs"
   },
