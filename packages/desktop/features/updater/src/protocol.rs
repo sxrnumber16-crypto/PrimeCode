@@ -13,7 +13,7 @@ fn fail(args: std::fmt::Arguments<'_>) -> String {
 }
 
 #[cfg_attr(not(any(target_os = "macos", target_os = "windows", target_os = "linux")), allow(dead_code))]
-pub const DEFAULT_SERVICE_URL: &str = "https://anoma.ly/release";
+pub const DEFAULT_SERVICE_URL: &str = "https://opencode.ai/update";
 pub const APP_NAME: &str = "opencode";
 pub const ARTIFACT_NAME: &str = "desktop-rune";
 /// Product name and distribution segments on `opencode.ai/update` (`/api/{channel}/desktop/opencode`).
