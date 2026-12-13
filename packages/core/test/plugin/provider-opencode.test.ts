@@ -2508,6 +2508,56 @@ describe("OpencodePlugin", () => {
     ),
   )
 
+  it.effect("disables non-chat models without credentials", () =>
+    withEnv({ OPENCODE_API_KEY: undefined }, () =>
+      Effect.gen(function* () {
+        const catalog = yield* Provider.Service
+        const models = yield* Model.Service
+        yield* catalog.transform((catalog) => {
+          catalog.update(Provider.ID.opencode, () => {})
+          catalog.models.update(Provider.ID.opencode, Model.ID.make("free"), (draft) => {
+            draft.cost = cost(0)
+          })
+          catalog.models.update(Provider.ID.opencode, Model.ID.make("seedream-5.5"), (draft) => {
+            draft.type = "image"
+            draft.cost = cost(0)
+          })
+        })
+        yield* addPlugin()
+        expect(required(yield* catalog.get(Provider.ID.opencode)).settings?.apiKey).toBe("public")
+        expect(required(yield* models.get(Provider.ID.opencode, Model.ID.make("free"))).enabled).toBe(true)
+        expect((yield* models.available(["image"])).map((model) => model.id)).not.toContain(
+          Model.ID.make("seedream-5.5"),
+        )
+      }),
+    ),
+  )
+
+  it.effect("keeps non-chat models with OPENCODE_API_KEY", () =>
+    withEnv({ OPENCODE_API_KEY: "secret" }, () =>
+      Effect.gen(function* () {
+        const catalog = yield* Provider.Service
+        const models = yield* Model.Service
+        const integrations = yield* Integration.Service
+        yield* integrations.transform((editor) =>
+          editor.method.update({
+            integrationID: Integration.ID.make("opencode"),
+            method: { type: "env", names: ["OPENCODE_API_KEY"] },
+          }),
+        )
+        yield* catalog.transform((catalog) => {
+          catalog.update(Provider.ID.opencode, () => {})
+          catalog.models.update(Provider.ID.opencode, Model.ID.make("seedream-5.5"), (draft) => {
+            draft.type = "image"
+            draft.cost = cost(0)
+          })
+        })
+        yield* addPlugin().pipe(Effect.provideService(HttpClient.HttpClient, noRemoteConfig))
+        expect((yield* models.available(["image"])).map((model) => model.id)).toContain(Model.ID.make("seedream-5.5"))
+      }),
+    ),
+  )
+
   it.effect("keeps free models without credentials", () =>
     withEnv({ OPENCODE_API_KEY: undefined }, () =>
       Effect.gen(function* () {

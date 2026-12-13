@@ -500,7 +500,7 @@ export const OpencodePlugin = define<
       )
       if (hasKey) return
       for (const model of models.list(item.provider.id)) {
-        if (!model.cost.some((cost) => cost.input > 0)) continue
+        if ((model.type ?? "chat") === "chat" && !model.cost.some((cost) => cost.input > 0)) continue
         models.update(item.provider.id, model.id, (draft) => {
           draft.enabled = false
         })
