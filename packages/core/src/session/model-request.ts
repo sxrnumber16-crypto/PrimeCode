@@ -194,15 +194,16 @@ const unsupportedMedia = (
     if (detected !== undefined) mime = detected
   }
   const apis = modality === "audio" ? AUDIO_APIS : modality === "video" ? VIDEO_APIS : undefined
+  const unsupportedModel = !capabilities.input.some((item) => item.startsWith(modality))
+  const unsupportedApi = !unsupportedModel && apis !== undefined && api !== undefined && !apis.has(api)
   const unsupported =
-    !capabilities.input.some((item) => item.startsWith(modality)) ||
-    (apis !== undefined && api !== undefined && !apis.has(api))
+    unsupportedModel || unsupportedApi
       ? modality
       : provider === "xai" && modality === "image" && !XAI_IMAGE_MIMES.has(mime)
         ? mime
         : undefined
   if (unsupported)
-    return `ERROR: Cannot read ${label} (this model does not support ${unsupported} input). Inform the user.`
+    return `ERROR: Cannot read ${label} (${unsupportedApi ? `this ${api} API` : "this model"} does not support ${unsupported} input). Inform the user.`
   // Providers reject a PDF that needs a password, and the stored one would fail every later turn.
   const bytes = modality === "pdf" ? media.data() : undefined
   if (bytes && Pdf.needsPassword(bytes))
